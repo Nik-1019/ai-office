@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crew HQ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="logo"></span>
+    <h1>Crew HQ <small>v1</small></h1>
+    <span id="mode" class="chip mode off"><i></i><span>Starting</span></span>
+    <div class="spacer"></div>
+    <span class="chip runs"><i></i>Powered by <b id="runs-on">Muse Code</b></span>
+    <span id="waiting-badge" class="chip waiting-badge" hidden>⚠ <b>0</b> need you</span>
+    <span id="clock" class="clock">--:--:--</span>
+  </header>
+
+  <main>
+    <section id="stage" class="stage">
+      <canvas id="office"></canvas>
+      <div id="cards" class="cards"></div>
+      <div class="zoom">
+        <button id="zin" title="Zoom in">+</button>
+        <button id="zout" title="Zoom out">−</button>
+        <button id="zhome" title="Reset view">⌂</button>
+      </div>
+      <div class="hint">Hover an island to see its stats · click to pin</div>
+      <div class="demo-bar">
+        <button onclick="OfficeDemo.play()">▶ Play demo</button>
+        <button onclick="window.OfficeReplay ? OfficeReplay() : alert('Run npm start to replay a real run')">↺ Replay last run</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="views">
+        <button class="view on" data-v="chat">💬 Talk to the Brain</button>
+        <button class="view" data-v="board">📋 Mission board <b id="board-count">0</b></button>
+      </div>
+
+      <section id="v-chat" class="v">
+        <ul id="chat" class="chat"></ul>
+        <div id="listening" class="listening" hidden><i></i><i></i><i></i> Listening… <button id="stop-mic" type="button">Done</button></div>
+        <form id="chat-form" class="chat-form">
+          <button id="mic" type="button" title="Talk to the Brain">🎙</button>
+          <input id="chat-input" placeholder="Tell the Brain what you need…" autocomplete="off">
+          <button id="speak" type="button" title="Brain talks back" class="speak">🔈</button>
+          <button type="submit" class="send">Send</button>
+        </form>
+      </section>
+
+      <section id="v-board" class="v" hidden>
+        <form id="add-form" class="add">
+          <span id="dept-dot" class="dot"></span>
+          <select id="dept" aria-label="Department"></select>
+          <input id="task-input" placeholder="Give research a task…" autocomplete="off">
+          <button type="submit">Add</button>
+        </form>
+        <div class="ph"><h2>Mission board</h2><span id="scope" class="scope">Whole crew</span></div>
+        <div id="tabs" class="tabs"></div>
+        <ul id="tasks" class="task-list"></ul>
+        <div class="ph small"><h3>Live activity</h3></div>
+        <ul id="feed" class="feed"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="office.js"></script>
+  <script src="brain-chat.js"></script>
+  <script src="demo.js"></script>
+  <script src="live.js"></script>
+</body>
+</html>

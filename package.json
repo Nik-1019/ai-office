@@ -1,0 +1,12 @@
+{
+  "name": "crew-hq",
+  "version": "1.0.0",
+  "description": "Cozy floating offices where you can watch your AI agent crew work live, with tasks, notes and approvals.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "tasks": "node log.js --tasks",
+    "reset": "node log.js --reset"
+  },
+  "license": "MIT"
+}
