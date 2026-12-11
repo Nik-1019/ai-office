@@ -60,7 +60,10 @@ node log.js --tasks
 - The crew lead runs `node log.js --reset` once at the start of a new run, then adds the tasks.
 - Log a step **before** you start it, and log `done` when you finish your part.
 - Keep messages short. They show up in speech bubbles.
-- **Ask a human before anything risky or irreversible** (spending money, deleting, publishing, emailing people). Create a task with status `waiting`, set your own status to `waiting`, and stop. Run `node log.js --tasks` until the task moves to `in_progress`. That means the user approved it in the office.
-- When the user talks to the Brain, the Brain turns their request into `backlog` tasks for the right departments (`from you, via the Brain`). The crew lead reads `--inbox`, adjusts the tasks if the Brain picked the wrong department, and assigns them. Pick up tasks that fit your department.
+- **Ask a human before anything risky or irreversible** (spending money, deleting, publishing, emailing people). Create a task with status `waiting`, set your own status to `waiting`, and stop.
+  - **Started from the AI Office chat** (the lead's first message came from the Brain chat): end your turn. When the user clicks **Approve**, you get a message saying so. Then carry on.
+  - **Started from a terminal:** run `node log.js --tasks` until the task moves to `in_progress`. That means the user approved it in the office.
+- When Muse Code runs as the crew lead from the AI Office chat, the user's chat messages arrive as your prompts, and everything you write back shows up in the chat. You don't need `--inbox` or `reply` for the lead.
+- When the user talks to the Brain without Muse Code connected, the Brain turns their request into `backlog` tasks for the right departments (`from you, via the Brain`). The crew lead reads `--inbox`, adjusts the tasks if the Brain picked the wrong department, and assigns them. Pick up tasks that fit your department.
 - Use `reply` to answer the user or ask a short question. Replies can be read aloud, so keep them to one or two sentences.
 - When the whole goal is finished, every agent logs `done`.

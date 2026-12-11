@@ -35,7 +35,21 @@ Open **💬 Talk to the Brain** in the side panel.
 - **Speak** by pressing 🎙. When you stop talking, your words are sent. Voice input works in Chrome and Edge.
 - **Hear replies** by pressing 🔈. The Brain and your agents speak using the voices already installed on your computer. Pick one under *Brain's voice*.
 
-The Brain makes a quick first pass by keyword, right in the browser. Your real agents read your message with `node log.js --inbox`, fix anything the Brain routed to the wrong team, and reply in the chat with `node log.js reply`.
+### With Muse Code: the chat is your crew lead
+
+If [Muse Code](https://dev.meta.ai/docs/muse-code) is installed and signed in (`muse login`), `npm start` connects the Brain chat to it. No extra terminal needed:
+
+- Your first message is your goal. The office resets, and Muse Code becomes your **crew lead**: it reads `CREW.md`, puts tasks on the mission board and runs the crew.
+- The lead's replies show up in the chat (and are read aloud if 🔈 is on).
+- When the lead wants to run a command or change a file, an approval card shows up in the chat. Click **Allow once** (or another option) or **Deny**.
+- When you click **Approve** on a waiting task on the mission board, the lead is told and carries on.
+- Every later message goes to the same lead, so you can add tasks or change plans by just talking.
+
+Settings: `AI_OFFICE_MUSE=off npm start` turns the connection off. `MUSE_PROVIDER=echo npm start` uses Muse Code's free echo provider, which just repeats you, to test the connection. It all lives in `bridge.js`.
+
+### Without Muse Code
+
+The Brain makes a quick first pass by keyword, right in the browser. Your agents read your message with `node log.js --inbox`, fix anything the Brain routed to the wrong team, and reply in the chat with `node log.js reply`.
 
 > Voice input uses your browser's speech recognition. In Chrome, that audio is processed by Google's speech service. Voice output stays on your computer.
 
@@ -92,7 +106,8 @@ Departments: `research`, `content`, `design`, `engineering`, `review`, `delivery
 | `config.js` | Team names, colors and positions |
 | `demo.js` | The sample run behind **Play demo** |
 | `live.js` | Connects the page to the server for live mode and replay |
-| `server.js` | Tiny server: serves the page, streams `events.jsonl`, accepts tasks, chat and approvals |
+| `server.js` | Tiny server: serves the page, streams `events.jsonl`, accepts tasks, chat and approvals. Only this computer can reach it |
+| `bridge.js` | Connects the Brain chat to Muse Code (`muse acp`): your messages go to the crew lead, its replies and approval cards come back |
 | `log.js` | The command your agents use |
 | `CREW.md` | Instructions to give your agent crew |
 | `events.jsonl` | The live event log |

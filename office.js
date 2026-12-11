@@ -451,6 +451,10 @@
       if (window.BrainChat) BrainChat.receive(ev, ev._history);
       return;
     }
+    if (ev.type === "approval") {
+      if (window.BrainChat) BrainChat.approval(ev, ev._history);
+      return;
+    }
     if (ev.type === "note") {
       state.notes++; state.brainPulse = performance.now() + 900; state.waves.push(performance.now() + 700);
       const a = ev.agent && state.agents.get(String(ev.agent).toLowerCase());

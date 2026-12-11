@@ -1,6 +1,6 @@
 {
   "name": "ai-office",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Cozy floating offices where you can watch your AI agent crew work live, with tasks, notes and approvals.",
   "main": "server.js",
   "scripts": {

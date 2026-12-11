@@ -2,13 +2,18 @@
 // - Serves the office page at http://localhost:3000
 // - Watches events.jsonl and streams every new line to the page (live mode)
 // - GET /history returns every event since the last reset (for page refresh and replay)
-// - POST /api/event adds one event to the file (used by the ADD task box and Approve buttons)
+// - POST /api/event adds one event to the file (used by the Brain chat, the Add task box and Approve buttons)
+// - Brain chat messages go to Muse Code, your crew lead (see bridge.js)
+// - POST /api/approval answers Muse Code when you click Allow or Deny on an approval card
+// It only listens on this computer (127.0.0.1) and only accepts posts from the AI Office page itself.
 
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { createBridge } = require("./bridge");
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = "127.0.0.1";
 const ROOT = __dirname;
 const LOG = path.join(ROOT, "events.jsonl");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".md": "text/plain" };
@@ -44,6 +49,34 @@ function readNew() {
 }
 setInterval(readNew, 300);
 
+function append(ev) {
+  ev.time = new Date().toISOString();
+  fs.appendFileSync(LOG, JSON.stringify(ev) + "\n");
+}
+const muse = createBridge({ root: ROOT, append });
+
+// Only this computer's AI Office page may post: blocks other websites and other devices
+function fromOffice(req) {
+  const ok = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
+  if (!ok.includes(req.headers.host)) return false;
+  if (!/^application\/json/i.test(req.headers["content-type"] || "")) return false;
+  const origin = req.headers.origin;
+  return !origin || ok.some((h) => origin === "http://" + h);
+}
+
+function readJson(req, res, then) {
+  if (!fromOffice(req)) { res.writeHead(403); return res.end("Forbidden"); }
+  let body = "";
+  req.on("data", (c) => { body += c; if (body.length > 4000) req.destroy(); });
+  req.on("end", () => {
+    let data;
+    try { data = JSON.parse(body); if (!data || typeof data !== "object" || Array.isArray(data)) throw 0; }
+    catch { res.writeHead(400); return res.end("Bad event"); }
+    then(data);
+  });
+}
+const ok = (res, obj = { ok: true }) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); };
+
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
 
@@ -57,19 +90,17 @@ http.createServer((req, res) => {
   }
 
   if (url.pathname === "/api/event" && req.method === "POST") {
-    let body = "";
-    req.on("data", (c) => { body += c; if (body.length > 4000) req.destroy(); });
-    req.on("end", () => {
-      try {
-        const ev = JSON.parse(body);
-        if (!ev || typeof ev !== "object" || Array.isArray(ev)) throw new Error("not an object");
-        ev.time = new Date().toISOString();
-        fs.appendFileSync(LOG, JSON.stringify(ev) + "\n");
-        res.writeHead(200, { "Content-Type": "application/json" }); res.end('{"ok":true}');
-      } catch { res.writeHead(400); res.end("Bad event"); }
-    });
-    return;
+    return readJson(req, res, (ev) => { append(ev); ok(res); muse.onEvent(ev); });
   }
+
+  if (url.pathname === "/api/approval" && req.method === "POST") {
+    return readJson(req, res, (b) => {
+      if (muse.decide(String(b.id || ""), String(b.option || ""))) return ok(res);
+      res.writeHead(409); res.end("This approval is no longer waiting");
+    });
+  }
+
+  if (url.pathname === "/api/muse") return ok(res, muse.status());
 
   if (url.pathname === "/history") {
     const events = fs.readFileSync(LOG, "utf8").split("\n").map((l) => l.trim()).filter(Boolean)
@@ -86,7 +117,10 @@ http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
     res.end(data);
   });
-}).listen(PORT, () => {
+}).listen(PORT, HOST, () => {
   console.log(`AI Office is running at http://localhost:${PORT}`);
   console.log(`Watching ${path.basename(LOG)} for new agent events…`);
+  console.log(muse.enabled ? "Talk to the Brain and your message goes to Muse Code, your crew lead." : "Muse Code is off (AI_OFFICE_MUSE=off). The Brain chat routes by keyword only.");
 });
+
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { muse.stop(); process.exit(0); });

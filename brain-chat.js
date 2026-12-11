@@ -1,11 +1,12 @@
 // Talk to the Brain: type or speak a request, and the Brain routes it to the right department.
 //
 // How it works:
-// - Your message is saved as {"type":"chat","from":"you"} in events.jsonl, so your agents can read it
-//   with `node log.js --inbox`.
-// - The Brain does a quick first pass right here in the browser: it splits your request into steps,
-//   picks a department for each one by keywords, and puts them on the mission board.
-// - Your real agents can then reply in this chat with `node log.js reply <agent> "<text>"`.
+// - Your message is saved as {"type":"chat","from":"you"} in events.jsonl.
+// - With Muse Code installed, server.js sends it straight to your crew lead in Muse Code (bridge.js).
+//   The lead's replies and its approval cards (Allow / Deny) show up right here.
+// - Without Muse Code, the Brain does a quick first pass in the browser: it splits your request into
+//   steps, picks a department for each one by keywords, and puts them on the mission board. Your agents
+//   read it with `node log.js --inbox` and reply with `node log.js reply <agent> "<text>"`.
 // - Voice in uses your browser's speech recognition. Voice out uses the voices already on your computer.
 
 (function () {
@@ -54,6 +55,9 @@
       li.innerHTML = `<span class="who">🧠 The Brain</span>${esc(ev.text)}` +
         (ev.routes && ev.routes.length ? `<div class="routes">${ev.routes.map((r) => `<span class="route" style="--c:${(deptById[r.dept] || {}).color}">→ ${esc((deptById[r.dept] || {}).name || r.dept)}: ${esc(r.title)}</span>`).join("")}</div>` : "") +
         (ev.ask ? `<div class="pick">${DEPTS.map((d) => `<button style="--c:${d.color}" data-dept="${d.id}" data-text="${esc(ev.ask)}">${d.name}</button>`).join("")}</div>` : "");
+    } else if (from === "lead" && !Office.state.agents.get("lead")) {
+      li.className = "msg agent"; li.style.setProperty("--c", "#f5c46b");
+      li.innerHTML = `<span class="who">⭐ Crew lead (Muse Code)</span>${esc(ev.text)}`;
     } else {
       const a = Office.state.agents.get(from), d = a && deptById[a.dept];
       li.className = "msg agent"; if (d) li.style.setProperty("--c", d.color);
@@ -64,7 +68,36 @@
   function clear() { chat.innerHTML = `<li class="chat-empty">Tell the Brain what you need.<br>Try: <i>"Research the best cloud certs for 2027, then write a LinkedIn post and design a banner."</i></li>`; }
   clear();
 
-  chat.addEventListener("click", (e) => {
+  // ---------- Approval cards from Muse Code ----------
+  const cards = new Map();
+  function approval(ev, quiet) {
+    let li = cards.get(ev.id);
+    if (ev.resolved) {
+      if (li) li.querySelector(".opts, .done").outerHTML = `<div class="done">✓ ${esc(ev.resolved)}</div>`;
+      return;
+    }
+    const empty = chat.querySelector(".chat-empty"); if (empty) empty.remove();
+    li = document.createElement("li");
+    li.className = "msg approval"; li.dataset.id = ev.id;
+    li.innerHTML = `<span class="who">⚠ The crew lead needs your OK</span>${esc(ev.title)}` +
+      (ev.detail ? `<code>${esc(ev.detail)}</code>` : "") +
+      `<div class="opts">${(ev.options || []).map((o) => `<button class="${/^allow/.test(o.kind) ? "allow" : ""}" data-option="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div>`;
+    cards.set(ev.id, li);
+    chat.appendChild(li); chat.scrollTop = chat.scrollHeight;
+    if (!quiet) { document.querySelector('.view[data-v="chat"]').click(); speak("The crew lead needs your OK."); }
+  }
+
+  chat.addEventListener("click", async (e) => {
+    const o = e.target.closest(".approval .opts button");
+    if (o) {
+      const li = o.closest(".approval"), opts = li.querySelector(".opts");
+      opts.querySelectorAll("button").forEach((x) => (x.disabled = true));
+      try {
+        const r = await fetch("/api/approval", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: li.dataset.id, option: o.dataset.option }) });
+        if (!r.ok) opts.outerHTML = `<div class="done">No longer waiting</div>`;
+      } catch { opts.querySelectorAll("button").forEach((x) => (x.disabled = false)); }
+      return;
+    }
     const b = e.target.closest(".pick button"); if (!b) return;
     b.parentElement.remove();
     dispatchPlan([{ dept: b.dataset.dept, title: cap(b.dataset.text) }]);
@@ -80,9 +113,16 @@
     Office.send({ type: "chat", from: "brain", text: reply, routes });
   }
 
-  function ask(text) {
+  // Is Muse Code the crew lead? Then the lead plans the work, not the keyword router.
+  async function museOn() {
+    if (!location.protocol.startsWith("http")) return false;
+    try { const s = await (await fetch("/api/muse")).json(); return s.enabled && !s.failed; } catch { return false; }
+  }
+
+  async function ask(text) {
     text = text.trim(); if (!text) return;
     Office.send({ type: "chat", from: "you", text });
+    if (await museOn()) return;
     const steps = split(text).map((s) => ({ title: cap(s), dept: route(s) }));
     let last = null;
     for (const s of steps) { if (!s.dept) s.dept = last; last = s.dept || last; }   // "...and make it shorter" follows the step before
@@ -150,10 +190,11 @@
 
   // ---------- Hooks used by office.js ----------
   window.BrainChat = {
+    approval,
     receive(ev, quiet) {
       add(ev);
       if (!quiet && ev.from !== "you") speak(ev.text);
     },
-    clear
+    clear: () => { cards.clear(); clear(); }
   };
 })();
