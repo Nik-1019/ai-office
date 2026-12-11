@@ -1,4 +1,4 @@
-// Tiny local server for Crew HQ. No dependencies.
+// Tiny local server for AI Office. No dependencies.
 // - Serves the office page at http://localhost:3000
 // - Watches events.jsonl and streams every new line to the page (live mode)
 // - GET /history returns every event since the last reset (for page refresh and replay)
@@ -87,6 +87,6 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(PORT, () => {
-  console.log(`Crew HQ is running at http://localhost:${PORT}`);
+  console.log(`AI Office is running at http://localhost:${PORT}`);
   console.log(`Watching ${path.basename(LOG)} for new agent events…`);
 });

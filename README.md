@@ -1,4 +1,4 @@
-# Crew HQ
+# AI Office
 
 Cozy floating offices where you can **watch your AI agent crew work, and talk to them**.
 
@@ -6,7 +6,7 @@ Your crew lives on six floating islands in a night sky: Research, Content, Desig
 
 In the middle floats **the Brain**. Tell it what you need, by typing or by voice, and it splits your request into steps and sends each one across the bridges to the right team. It can answer you out loud with your computer's own voice.
 
-![Crew HQ](screenshot.png)
+![AI Office](screenshot.png)
 
 Everything is drawn in code. There are no image files and no dependencies, just Node.js.
 
@@ -54,7 +54,7 @@ The Brain makes a quick first pass by keyword, right in the browser. Your real a
 
 3. Hand **`CREW.md`** to your agent crew (for example, a Muse Code crew). It tells every agent how to report status, move tasks, save notes to the Brain, read your messages, reply, and wait for your approval on risky steps.
 
-> **The connection point:** every line added to `events.jsonl` is streamed to the page by `server.js`. Anything that can write a line to that file can drive Crew HQ.
+> **The connection point:** every line added to `events.jsonl` is streamed to the page by `server.js`. Anything that can write a line to that file can drive the AI Office.
 
 ## Mission board
 

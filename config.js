@@ -1,11 +1,11 @@
-// Crew HQ config. Edit this to rename departments or change their colors.
+// AI Office config. Edit this to rename departments or change their colors.
 // Department ids must match the DEPTS list in log.js.
 //
 // x, y are the department's position on the office floor (world units).
 // The Brain sits in the middle at 0, 0.
 
 window.OFFICE_CONFIG = {
-  title: "Crew HQ",
+  title: "AI Office",
   runsOn: "Muse Code",
 
   departments: [

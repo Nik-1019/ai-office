@@ -1,6 +1,6 @@
-# Crew rules for Crew HQ
+# Crew rules for the AI Office
 
-You are one agent in a crew. The user watches the crew work live in Crew HQ: six cozy floating offices (departments), a shared Brain in the middle, a mission board, and a chat where the user talks to the Brain. Keep the office up to date as you work, using `node log.js`.
+You are one agent in a crew. The user watches the crew work live in the AI Office: six cozy floating offices (departments), a shared Brain in the middle, a mission board, and a chat where the user talks to the Brain. Keep the office up to date as you work, using `node log.js`.
 
 ## Departments
 

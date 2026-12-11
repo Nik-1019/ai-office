@@ -1,4 +1,4 @@
-// Crew HQ: the live isometric view, stat cards and task board.
+// AI Office: the live isometric view, stat cards and task board.
 // Everything is drawn in code. Public API:
 //   Office.dispatch({ agent: "writer", dept: "content", say: "Drafting the intro", status: "working" })
 //   Office.dispatch({ type: "task", id: "t1", title: "Write the launch post", dept: "content", status: "backlog" })
